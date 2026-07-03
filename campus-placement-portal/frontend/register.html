@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register for Placement</title>
+    <link rel="stylesheet" href="home.css" />
+    <link rel="stylesheet" href="profile.css" />
+    <link rel="stylesheet" href="register.css" />
+  </head>
+  <body>
+    <div class="home-page">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <div class="logo">G</div>
+          <div>
+            <h1>Placement Drive Registration</h1>
+            <p>Apply for campus hiring opportunities</p>
+          </div>
+        </div>
+
+        <button id="back-home-btn" class="btn btn-secondary">Back to dashboard</button>
+      </header>
+
+      <main class="profile-page">
+        <section class="profile-details-card">
+          
+          <div class="profile-edit-section">
+            <h3>Register for Placement Drive</h3>
+            
+            <div id="company-hiring-info" class="company-info-box">
+              <span class="eyebrow company-info-eyebrow">Applying to</span>
+              <h2 id="target-company" class="company-info-title">Loading company...</h2>
+            </div>
+
+            <form id="placement-register-form">
+              <div class="profile-edit-grid">
+                <label>
+                  Full Name
+                  <input type="text" id="reg-name" disabled class="disabled-input" />
+                </label>
+                
+                <label>
+                  Enrollment Number
+                  <input type="text" id="reg-enrollment" disabled class="disabled-input" />
+                </label>
+
+                <label>
+                  Email Address
+                  <input type="email" id="reg-email" disabled class="disabled-input" />
+                </label>
+
+                <label>
+                  Branch/Department
+                  <input type="text" id="reg-branch" disabled class="disabled-input" />
+                </label>
+
+                <label>
+                  CGPA
+                  <input type="number" id="reg-cgpa" step="0.01" min="0" max="10" placeholder="Enter your current CGPA" required />
+                </label>
+
+                <label>
+                  Active Backlogs
+                  <input type="number" id="reg-backlogs" min="0" placeholder="Enter number of active backlogs" required />
+                </label>
+
+                <label class="full-width">
+                  Upload Resume (PDF, DOC, DOCX - Max 5MB)
+                  <input type="file" id="reg-resume" accept=".pdf,.doc,.docx" required />
+                </label>
+              </div>
+
+              <div class="confirm-checkbox-container">
+                <label class="confirm-label">
+                  <input type="checkbox" id="reg-confirm" required class="confirm-checkbox" />
+                  I confirm that all details provided are correct and match university records.
+                </label>
+              </div>
+
+              <button id="submit-reg-btn" class="btn btn-primary submit-btn" type="submit">Submit Application</button>
+            </form>
+            
+            <p id="reg-message" class="hint reg-message"></p>
+          </div>
+
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const userToken = localStorage.getItem('portalUserToken');
+      const userName = localStorage.getItem('portalUserName') || 'Student';
+      const userRole = localStorage.getItem('portalUserRole') || 'student';
+      const userEmail = localStorage.getItem('portalUserEmail') || '';
+      const enrollment = localStorage.getItem('portalUserEnrollment') || '';
+      const branch = localStorage.getItem('portalUserBranch') || 'Computer Engineering';
+
+      if (!userToken) {
+        window.location.href = 'index.html';
+      } else if (userRole === 'admin') {
+        window.location.href = 'admin.html';
+      } else if (userRole === 'company') {
+        window.location.href = 'company.html';
+      }
+
+      function handleUnauthorized() {
+        localStorage.clear();
+        window.location.href = 'index.html';
+      }
+
+      // Parse Query Parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const companyName = urlParams.get('company');
+
+      if (!companyName) {
+        alert('No company selected. Redirecting to dashboard.');
+        window.location.href = 'home.html';
+      } else {
+        document.getElementById('target-company').textContent = companyName;
+      }
+
+      // Pre-fill student info
+      document.getElementById('reg-name').value = userName;
+      document.getElementById('reg-enrollment').value = enrollment || 'Not Set';
+      document.getElementById('reg-email').value = userEmail || 'Not Set';
+      document.getElementById('reg-branch').value = branch;
+
+      // Handle Form Submit
+      const form = document.getElementById('placement-register-form');
+      const messageEl = document.getElementById('reg-message');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const cgpa = parseFloat(document.getElementById('reg-cgpa').value);
+        const backlogs = parseInt(document.getElementById('reg-backlogs').value) || 0;
+        const resumeFile = document.getElementById('reg-resume').files[0];
+
+        if (!userEmail || userEmail === 'Not available' || !enrollment || enrollment === 'Not set') {
+          messageEl.textContent = 'Please complete your student profile details (including enrollment number) first.';
+          messageEl.style.color = '#ef4444';
+          return;
+        }
+
+        if (!resumeFile) {
+          messageEl.textContent = 'Please select a resume file to upload.';
+          messageEl.style.color = '#ef4444';
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append('studentEmail', userEmail);
+        formData.append('studentName', userName);
+        formData.append('enrollment', enrollment);
+        formData.append('companyName', companyName);
+        formData.append('cgpa', cgpa);
+        formData.append('backlogs', backlogs);
+        formData.append('resume', resumeFile);
+
+        messageEl.textContent = 'Submitting application...';
+        messageEl.style.color = 'var(--muted)';
+
+        try {
+          const response = await fetch('/api/placements/register', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${userToken}`
+            },
+            body: formData
+          });
+
+          if (response.status === 401 || response.status === 403) {
+            handleUnauthorized();
+            return;
+          }
+
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            messageEl.textContent = data.message || 'Application submission failed.';
+            messageEl.style.color = '#ef4444';
+            return;
+          }
+
+          messageEl.textContent = 'Application submitted successfully! Redirecting in 2 seconds...';
+          messageEl.style.color = '#10b981';
+          
+          // Disable form inputs
+          form.querySelectorAll('input').forEach(input => input.disabled = true);
+          document.getElementById('submit-reg-btn').disabled = true;
+
+          setTimeout(() => {
+            window.location.href = 'home.html';
+          }, 2000);
+
+        } catch (err) {
+          console.error(err);
+          messageEl.textContent = 'Server communication error. Please try again.';
+          messageEl.style.color = '#ef4444';
+        }
+      });
+
+      document.getElementById('back-home-btn').addEventListener('click', () => {
+        window.location.href = 'home.html';
+      });
+    </script>
+  </body>
+</html>

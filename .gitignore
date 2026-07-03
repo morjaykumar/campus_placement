@@ -1,0 +1,9 @@
+node_modules/
+campus-placement-portal/node_modules/
+.env
+campus-placement-portal/.env
+uploads/
+campus-placement-portal/uploads/
+.DS_Store
+.agents/
+.gemini/

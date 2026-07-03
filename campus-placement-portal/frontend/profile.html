@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Profile</title>
+    <link rel="stylesheet" href="home.css" />
+    <link rel="stylesheet" href="profile.css" />
+  </head>
+  <body>
+    <div class="home-page">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <div class="logo">G</div>
+          <div>
+            <h1>Profile</h1>
+            <p>User information and preferences</p>
+          </div>
+        </div>
+
+        <button id="back-home-btn" class="btn btn-secondary">Back to dashboard</button>
+      </header>
+
+      <main class="profile-page">
+        <section class="profile-details-card">
+          <div class="profile-summary">
+            <div class="profile-photo" id="profile-photo"></div>
+            <div>
+              <p class="eyebrow" id="profile-role-label">Student</p>
+              <h1 id="profile-name">Student Name</h1>
+              <p id="profile-email">student@ganpat.edu</p>
+            </div>
+          </div>
+
+          <div class="profile-info-grid">
+            <article>
+              <h3>Enrollment</h3>
+              <p id="profile-enrollment">S12345678</p>
+            </article>
+            <article>
+              <h3>Semester</h3>
+              <p id="profile-semester">--</p>
+            </article>
+            <article>
+              <h3>Department</h3>
+              <p id="profile-department">Computer Engineering</p>
+            </article>
+            <article>
+              <h3>Contact</h3>
+              <p id="profile-contact">--</p>
+            </article>
+            <article>
+              <h3>Placement status</h3>
+              <p id="profile-placement">Not placed yet</p>
+            </article>
+            <article>
+              <h3>Package</h3>
+              <p id="profile-package">Not available</p>
+            </article>
+            <article class="full-width">
+              <h3>Address</h3>
+              <p id="profile-address">--</p>
+            </article>
+          </div>
+
+          <div class="profile-bio-card">
+            <h3>About your profile</h3>
+            <p id="profile-bio">Your profile stores your contact email, enrollment number, semester, department, contact number, mail ID, address, and profile photo. Use the form below to save your student details.</p>
+          </div>
+
+          <div class="profile-edit-section">
+            <h3>Edit student details</h3>
+            <div class="profile-edit-grid">
+              <label>
+                Full Name
+                <input type="text" id="input-name" placeholder="Enter full name" />
+              </label>
+              <label>
+                Enrollment Number
+                <input type="text" id="input-enrollment" placeholder="Enter enrollment number" />
+              </label>
+              <label>
+                Semester
+                <input type="text" id="input-semester" placeholder="Enter semester" />
+              </label>
+              <label>
+                Department
+                <input type="text" id="input-department" placeholder="Enter department" />
+              </label>
+              <label>
+                Contact Number
+                <input type="tel" id="input-contact" placeholder="Enter contact number" />
+              </label>
+              <label>
+                Email ID
+                <input type="email" id="input-email" placeholder="Enter email address" />
+              </label>
+              <label class="full-width">
+                Address
+                <textarea id="input-address" rows="3" placeholder="Enter address"></textarea>
+              </label>
+            </div>
+            <button id="save-profile-btn" class="btn btn-primary" type="button">Save profile details</button>
+            <p id="save-message" class="hint"></p>
+          </div>
+
+          <div class="photo-upload-section">
+            <label for="photo-upload">Upload profile photo</label>
+            <input type="file" id="photo-upload" accept="image/*" />
+            <button id="remove-photo-btn" class="btn btn-secondary small-btn" type="button">Remove photo</button>
+            <p class="hint">A small photo makes your profile easier to recognize. Use Remove photo to revert back to initials.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const userToken = localStorage.getItem('portalUserToken');
+      const userName = localStorage.getItem('portalUserName') || 'Student';
+      const userRole = localStorage.getItem('portalUserRole') || 'student';
+
+      if (!userToken) {
+        window.location.href = 'index.html';
+      } else if (userRole === 'admin') {
+        window.location.href = 'admin.html';
+      } else if (userRole === 'company') {
+        window.location.href = 'company.html';
+      }
+
+      function handleUnauthorized() {
+        localStorage.clear();
+        window.location.href = 'index.html';
+      }
+
+      const userEmail = localStorage.getItem('portalUserEmail') || 'Not available';
+      let profilePhoto = localStorage.getItem('portalUserPhoto');
+
+      const enrollment = localStorage.getItem('portalUserEnrollment') || 'Not set';
+      const semester = localStorage.getItem('portalUserSemester') || '--';
+      const department = localStorage.getItem('portalUserBranch') || 'Computer Engineering';
+      const contact = localStorage.getItem('portalUserContact') || '--';
+      const address = localStorage.getItem('portalUserAddress') || '--';
+
+      const placement = localStorage.getItem('portalUserPlacement') || 'Not placed yet';
+      const packageValue = localStorage.getItem('portalUserPackage') || 'Not available';
+
+      const profilePhotoContainer = document.getElementById('profile-photo');
+
+      const setPhoto = (photoUrl) => {
+        profilePhotoContainer.innerHTML = '';
+        const image = document.createElement('img');
+        image.src = photoUrl;
+        image.alt = `${userName}'s profile photo`;
+        profilePhotoContainer.appendChild(image);
+      };
+
+      if (profilePhoto) {
+        setPhoto(profilePhoto);
+      } else {
+        profilePhotoContainer.textContent = userName
+          .split(' ')
+          .map((part) => part[0])
+          .join('')
+          .slice(0, 2)
+          .toUpperCase();
+      }
+
+      const updateDisplayedValues = () => {
+        document.getElementById('profile-name').textContent = localStorage.getItem('portalUserName') || 'Student';
+        document.getElementById('profile-email').textContent = localStorage.getItem('portalUserEmail') || 'Not available';
+        document.getElementById('profile-enrollment').textContent = localStorage.getItem('portalUserEnrollment') || 'Not set';
+        document.getElementById('profile-semester').textContent = localStorage.getItem('portalUserSemester') || '--';
+        document.getElementById('profile-department').textContent = localStorage.getItem('portalUserBranch') || 'Computer Engineering';
+        document.getElementById('profile-contact').textContent = localStorage.getItem('portalUserContact') || '--';
+        document.getElementById('profile-address').textContent = localStorage.getItem('portalUserAddress') || '--';
+        document.getElementById('profile-placement').textContent = localStorage.getItem('portalUserPlacement') || 'Not placed yet';
+        document.getElementById('profile-package').textContent = localStorage.getItem('portalUserPackage') || 'Not available';
+      };
+
+      updateDisplayedValues();
+
+      document.getElementById('input-name').value = localStorage.getItem('portalUserName') || '';
+      document.getElementById('input-enrollment').value = localStorage.getItem('portalUserEnrollment') || '';
+      document.getElementById('input-semester').value = localStorage.getItem('portalUserSemester') || '';
+      document.getElementById('input-department').value = localStorage.getItem('portalUserBranch') || '';
+      document.getElementById('input-contact').value = localStorage.getItem('portalUserContact') || '';
+      document.getElementById('input-email').value = userEmail !== 'Not available' ? userEmail : '';
+      document.getElementById('input-address').value = localStorage.getItem('portalUserAddress') || '';
+      document.getElementById('save-message').textContent = '';
+
+      document.getElementById('profile-name').textContent = userName;
+      document.getElementById('profile-role-label').textContent = userRole.charAt(0).toUpperCase() + userRole.slice(1);
+
+      document.getElementById('back-home-btn').addEventListener('click', () => {
+        window.location.href = 'home.html';
+      });
+
+      document.getElementById('remove-photo-btn').addEventListener('click', () => {
+        localStorage.removeItem('portalUserPhoto');
+        profilePhotoContainer.innerHTML = '';
+        profilePhotoContainer.textContent = userName
+          .split(' ')
+          .map((part) => part[0])
+          .join('')
+          .slice(0, 2)
+          .toUpperCase();
+        document.getElementById('photo-upload').value = '';
+      });
+
+      document.getElementById('save-profile-btn').addEventListener('click', async () => {
+        const newName = document.getElementById('input-name').value.trim() || 'Student';
+        const newEnrollment = document.getElementById('input-enrollment').value.trim();
+        const newSemester = document.getElementById('input-semester').value.trim();
+        const newDepartment = document.getElementById('input-department').value.trim();
+        const newContact = document.getElementById('input-contact').value.trim();
+        const newEmail = document.getElementById('input-email').value.trim();
+        const newAddress = document.getElementById('input-address').value.trim();
+
+        const saveMessageEl = document.getElementById('save-message');
+        saveMessageEl.textContent = 'Saving...';
+
+        try {
+          const response = await fetch('/api/auth/student/profile', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${userToken}`,
+              // server uses this header to identify the student
+              'x-user-email': userEmail
+            },
+            body: JSON.stringify({
+              name: newName,
+              enrollment: newEnrollment,
+              semester: newSemester,
+              department: newDepartment,
+              contactNumber: newContact,
+              mailId: newEmail,
+              address: newAddress
+            })
+          });
+
+          if (response.status === 401 || response.status === 403) {
+            handleUnauthorized();
+            return;
+          }
+
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            saveMessageEl.textContent = data.message || 'Failed to save profile.';
+            saveMessageEl.style.color = 'crimson';
+            return;
+          }
+
+          // update local cache for UI convenience
+          localStorage.setItem('portalUserName', data.profile?.name || newName);
+          if (data.profile?.enrollment) localStorage.setItem('portalUserEnrollment', data.profile.enrollment);
+          if (data.profile?.semester !== undefined) localStorage.setItem('portalUserSemester', data.profile.semester || '');
+          if (data.profile?.branch !== undefined) localStorage.setItem('portalUserBranch', data.profile.branch || '');
+          if (data.profile?.contactNumber !== undefined) localStorage.setItem('portalUserContact', data.profile.contactNumber || '');
+          if (data.profile?.mailId) localStorage.setItem('portalUserEmail', data.profile.mailId);
+          if (data.profile?.address !== undefined) localStorage.setItem('portalUserAddress', data.profile.address || '');
+
+          updateDisplayedValues();
+          setPhoto(localStorage.getItem('portalUserPhoto'));
+
+          saveMessageEl.textContent = 'Student details saved successfully.';
+          saveMessageEl.style.color = '';
+        } catch (err) {
+          console.error(err);
+          saveMessageEl.textContent = 'Unable to save right now.';
+          saveMessageEl.style.color = 'crimson';
+        }
+      });
+
+      document.getElementById('photo-upload').addEventListener('change', async (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          profilePhoto = reader.result;
+          localStorage.setItem('portalUserPhoto', profilePhoto);
+          setPhoto(profilePhoto);
+        };
+        reader.readAsDataURL(file);
+      });
+    </script>
+  </body>
+</html>

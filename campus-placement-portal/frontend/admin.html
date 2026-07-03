@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Placement Admin Portal</title>
+    <link rel="stylesheet" href="home.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <div class="home-page">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <div class="logo">G</div>
+          <div>
+            <h1>Placement Admin Portal</h1>
+            <p>Placement dashboard, recruiter drives & registrations</p>
+          </div>
+        </div>
+
+        <button id="logout-btn" class="btn btn-secondary">Logout</button>
+      </header>
+
+      <!-- KPI Summary Cards -->
+      <section class="hero-widgets" style="margin-bottom: 24px;">
+        <article class="hero-card">
+          <span>Registered Students</span>
+          <strong id="kpi-students">0</strong>
+        </article>
+        <article class="hero-card">
+          <span>Hiring Companies</span>
+          <strong id="kpi-companies">0</strong>
+        </article>
+        <article class="hero-card">
+          <span>Total Applications</span>
+          <strong id="kpi-applications">0</strong>
+        </article>
+        <article class="hero-card">
+          <span>Average CGPA</span>
+          <strong id="kpi-cgpa">0.00</strong>
+        </article>
+      </section>
+
+      <section class="admin-layout">
+        <!-- Sidebar profile card -->
+        <aside class="sidebar-panel">
+          <div class="profile-card">
+            <div class="avatar" style="background: linear-gradient(135deg, var(--accent), #f59e0b);">A</div>
+            <div>
+              <p class="eyebrow">PORTAL MANAGER</p>
+              <h2 id="admin-name">Admin User</h2>
+              <p id="admin-email">admin@ganpat.edu</p>
+              <p style="margin-top: 10px; font-weight: 700; color: var(--accent);">Admin Dashboard</p>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main content area -->
+        <main class="content-panel">
+          <div class="tab-menu">
+            <button class="tab-btn active" data-tab="applications-tab">Student Applications</button>
+            <button class="tab-btn" data-tab="students-tab">Registered Students</button>
+            <button class="tab-btn" data-tab="companies-tab">Registered Recruiters</button>
+            <button class="tab-btn" data-tab="analytics-tab">Visual Analytics & Reports</button>
+          </div>
+
+          <!-- Student Applications Tab -->
+          <div id="applications-tab" class="tab-content active table-card">
+            <h3>Placement Applications</h3>
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Enrollment</th>
+                  <th>Applied To</th>
+                  <th>CGPA</th>
+                  <th>Backlogs</th>
+                  <th>Resume</th>
+                  <th>Applied Date</th>
+                </tr>
+              </thead>
+              <tbody id="applications-list">
+                <tr>
+                  <td colspan="7" class="loading-hint">Loading application records...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Registered Students Tab -->
+          <div id="students-tab" class="tab-content table-card">
+            <h3>Registered Students</h3>
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Enrollment</th>
+                  <th>Email</th>
+                  <th>Branch</th>
+                  <th>Sem</th>
+                  <th>Status</th>
+                  <th>Package</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="students-list">
+                <tr>
+                  <td colspan="8" class="loading-hint">Loading student records...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Companies Tab -->
+          <div id="companies-tab" class="tab-content table-card">
+            <h3>Registered Recruiters</h3>
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Company Name</th>
+                  <th>Contact Email</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                  <th>Registered Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="companies-list">
+                <tr>
+                  <td colspan="6" class="loading-hint">Loading recruiter list...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Visual Analytics Tab -->
+          <div id="analytics-tab" class="tab-content" style="background: transparent; border: none; padding: 0;">
+            <div class="table-card" style="margin-bottom: 24px;">
+              <h3 style="margin-bottom: 8px;">Visual Analytics Dashboard</h3>
+              <p style="color: var(--muted); margin: 0;">Interactive placement analytics charts, metrics breakdown, and hiring drive progress reports.</p>
+            </div>
+
+            <div class="charts-grid">
+              <!-- Card 1: Placement Ratio -->
+              <article class="chart-card">
+                <h4>Overall Placement Ratio</h4>
+                <div class="chart-container">
+                  <canvas id="placementRatioChart"></canvas>
+                </div>
+              </article>
+
+              <!-- Card 2: Hiring Funnel -->
+              <article class="chart-card">
+                <h4>Hiring Funnel Status</h4>
+                <div class="chart-container">
+                  <canvas id="hiringFunnelChart"></canvas>
+                </div>
+              </article>
+
+              <!-- Card 3: Branch Performance -->
+              <article class="chart-card full-width">
+                <h4>Branch-wise Placement Performance</h4>
+                <div class="chart-container" style="height: 320px;">
+                  <canvas id="branchPerformanceChart"></canvas>
+                </div>
+              </article>
+            </div>
+          </div>
+        </main>
+      </section>
+    </div>
+
+    <!-- Edit Student Modal Overlay -->
+    <div id="student-modal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 1000;">
+      <div class="profile-details-card" style="background: var(--surface); padding: 32px; border-radius: 28px; width: 90%; max-width: 600px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15); border: 1px solid var(--border);">
+        <h3 style="margin-top: 0; margin-bottom: 20px; font-weight: 800; color: var(--text);">Edit Student Information</h3>
+        <form id="edit-student-form">
+          <input type="hidden" id="edit-student-id" />
+          <div class="profile-edit-grid" style="margin-bottom: 20px;">
+            <label>
+              Full Name
+              <input type="text" id="edit-student-name" class="modal-input" required />
+            </label>
+            <label>
+              Enrollment Number
+              <input type="text" id="edit-student-enrollment" class="modal-input" required />
+            </label>
+            <label>
+              Email Address
+              <input type="email" id="edit-student-email" class="modal-input" required />
+            </label>
+            <label>
+              Branch/Department
+              <input type="text" id="edit-student-branch" class="modal-input" required />
+            </label>
+            <label>
+              Semester
+              <input type="text" id="edit-student-semester" class="modal-input" />
+            </label>
+            <label>
+              Placement Status
+              <input type="text" id="edit-student-status" class="modal-input" />
+            </label>
+            <label>
+              Package Offered
+              <input type="text" id="edit-student-package" class="modal-input" />
+            </label>
+            <label>
+              Password (leave blank to keep current)
+              <input type="password" id="edit-student-password" class="modal-input" placeholder="New Password" />
+            </label>
+          </div>
+          <div style="display: flex; gap: 12px; justify-content: flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeStudentModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" style="width: auto;">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit Company Modal Overlay -->
+    <div id="company-modal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 1000;">
+      <div class="profile-details-card" style="background: var(--surface); padding: 32px; border-radius: 28px; width: 90%; max-width: 500px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15); border: 1px solid var(--border);">
+        <h3 style="margin-top: 0; margin-bottom: 20px; font-weight: 800; color: var(--text);">Edit Recruiter Details</h3>
+        <form id="edit-company-form">
+          <input type="hidden" id="edit-company-id" />
+          <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px;">
+            <label style="display: flex; flex-direction: column; gap: 6px;">
+              Company Name
+              <input type="text" id="edit-company-name" class="modal-input" required />
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px;">
+              Contact Email
+              <input type="email" id="edit-company-email" class="modal-input" required />
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px;">
+              Recruitment Category
+              <input type="text" id="edit-company-category" class="modal-input" required />
+            </label>
+          </div>
+          <div style="display: flex; gap: 12px; justify-content: flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeCompanyModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" style="width: auto;">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      // Authentication role protection
+      const userToken = localStorage.getItem('portalUserToken');
+      const userRole = localStorage.getItem('portalUserRole');
+      const userName = localStorage.getItem('portalUserName') || 'Admin User';
+      const userEmail = localStorage.getItem('portalUserEmail') || 'admin@ganpat.edu';
+
+      // Global chart instances
+      let placementRatioChartInstance = null;
+      let hiringFunnelChartInstance = null;
+      let branchPerformanceChartInstance = null;
+
+      function renderPlacementRatioChart(ratioData) {
+        const canvas = document.getElementById('placementRatioChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (placementRatioChartInstance) {
+          placementRatioChartInstance.destroy();
+        }
+        placementRatioChartInstance = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Placed', 'Unplaced'],
+            datasets: [{
+              data: [ratioData.placed || 0, ratioData.unplaced || 0],
+              backgroundColor: ['#10b981', '#cbd5e1'], // Emerald and Slate
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  font: { family: 'Inter, sans-serif', size: 12, weight: '600' },
+                  color: '#1e293b'
+                }
+              }
+            },
+            cutout: '70%'
+          }
+        });
+      }
+
+      function renderHiringFunnelChart(stageData) {
+        const canvas = document.getElementById('hiringFunnelChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (hiringFunnelChartInstance) {
+          hiringFunnelChartInstance.destroy();
+        }
+        hiringFunnelChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Applied', 'Written Test', 'Tech Interview', 'HR Round', 'Offered', 'Rejected'],
+            datasets: [{
+              label: 'Candidates',
+              data: [
+                stageData.applied || 0,
+                stageData.written_test || 0,
+                stageData.technical_interview || 0,
+                stageData.hr_round || 0,
+                stageData.offered || 0,
+                stageData.rejected || 0
+              ],
+              backgroundColor: '#6366f1',
+              borderRadius: 8,
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1, color: '#64748b', font: { family: 'Inter, sans-serif' } },
+                grid: { color: '#f1f5f9' }
+              },
+              x: {
+                ticks: { color: '#64748b', font: { family: 'Inter, sans-serif', size: 10 } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+
+      function renderBranchPerformanceChart(branchData) {
+        const canvas = document.getElementById('branchPerformanceChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (branchPerformanceChartInstance) {
+          branchPerformanceChartInstance.destroy();
+        }
+
+        const labels = Object.keys(branchData);
+        const totalCounts = labels.map(b => branchData[b].total);
+        const placedCounts = labels.map(b => branchData[b].placed);
+
+        branchPerformanceChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: labels.length > 0 ? labels : ['No Branch Data'],
+            datasets: [
+              {
+                label: 'Total Registered',
+                data: totalCounts.length > 0 ? totalCounts : [0],
+                backgroundColor: '#cbd5e1',
+                borderRadius: 6,
+                borderWidth: 0
+              },
+              {
+                label: 'Placed Students',
+                data: placedCounts.length > 0 ? placedCounts : [0],
+                backgroundColor: '#10b981',
+                borderRadius: 6,
+                borderWidth: 0
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: {
+                  font: { family: 'Inter, sans-serif', size: 12, weight: '600' },
+                  color: '#1e293b'
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1, color: '#64748b', font: { family: 'Inter, sans-serif' } },
+                grid: { color: '#f1f5f9' }
+              },
+              x: {
+                ticks: { color: '#64748b', font: { family: 'Inter, sans-serif' } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+
+      if (!userToken || userRole !== 'admin') {
+        alert('Unauthorized access. Redirecting to login.');
+        localStorage.clear();
+        window.location.href = 'index.html';
+      }
+
+      function handleUnauthorized() {
+        localStorage.clear();
+        window.location.href = 'index.html';
+      }
+
+      // Pre-fill profile info
+      document.getElementById('admin-name').textContent = userName;
+      document.getElementById('admin-email').textContent = userEmail;
+
+      // Handle Tab Switch
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          
+          btn.classList.add('active');
+          document.getElementById(btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      // Load Dashboard Stats & Lists
+      async function loadAdminData() {
+        try {
+          const response = await fetch('/api/placements/admin-dashboard', {
+            headers: { 'Authorization': `Bearer ${userToken}` }
+          });
+          if (response.status === 401 || response.status === 403) {
+            handleUnauthorized();
+            return;
+          }
+          if (!response.ok) throw new Error('Failed to load admin stats');
+          const data = await response.json();
+
+          if (data.success) {
+            // Update KPI summary cards
+            document.getElementById('kpi-students').textContent = data.stats.students;
+            document.getElementById('kpi-companies').textContent = data.stats.companies;
+            document.getElementById('kpi-applications').textContent = data.stats.applications;
+            document.getElementById('kpi-cgpa').textContent = data.stats.avgCgpa;
+
+            // Render/Update charts
+            if (data.stats.placementRatio) {
+              renderPlacementRatioChart(data.stats.placementRatio);
+            }
+            if (data.stats.stageStats) {
+              renderHiringFunnelChart(data.stats.stageStats);
+            }
+            if (data.stats.branchStats) {
+              renderBranchPerformanceChart(data.stats.branchStats);
+            }
+
+            // Render Applications
+            const appList = document.getElementById('applications-list');
+            appList.innerHTML = '';
+            if (data.registrations && data.registrations.length > 0) {
+              data.registrations.forEach(reg => {
+                const tr = document.createElement('tr');
+                const appliedDate = new Date(reg.createdAt).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric'
+                });
+                
+                const backlogClass = reg.backlogs > 0 ? 'backlog-badge has' : 'backlog-badge none';
+                const backlogText = reg.backlogs > 0 ? `${reg.backlogs} Backlogs` : 'No backlogs';
+
+                tr.innerHTML = `
+                  <td style="font-weight: 700;">${reg.studentName}</td>
+                  <td>${reg.enrollment.toUpperCase()}</td>
+                  <td><strong style="color: var(--accent);">${reg.companyName}</strong></td>
+                  <td><span class="cgpa-badge">${reg.cgpa.toFixed(2)}</span></td>
+                  <td><span class="${backlogClass}">${backlogText}</span></td>
+                  <td><a href="${reg.resumeLink}" target="_blank" class="resume-link">View Resume ↗</a></td>
+                  <td style="color: var(--muted); font-size: 0.85rem;">${appliedDate}</td>
+                `;
+                appList.appendChild(tr);
+              });
+            } else {
+              appList.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--muted); padding: 24px;">No student applications received yet.</td></tr>`;
+            }
+
+            // Render Registered Students
+            const studentList = document.getElementById('students-list');
+            studentList.innerHTML = '';
+            if (data.students && data.students.length > 0) {
+              data.students.forEach(student => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                  <td style="font-weight: 700;">${student.name}</td>
+                  <td>${student.enrollment ? student.enrollment.toUpperCase() : '--'}</td>
+                  <td>${student.email}</td>
+                  <td>${student.branch || '--'}</td>
+                  <td>${student.semester || '--'}</td>
+                  <td><span class="cgpa-badge" style="background: var(--accent-soft); color: var(--accent); font-weight: 600;">${student.placementStatus || 'Not placed'}</span></td>
+                  <td>${student.package || '--'}</td>
+                  <td>
+                    <div style="display: flex; gap: 8px;">
+                      <button class="btn btn-secondary small-btn" style="margin: 0; padding: 6px 12px; font-size: 0.85rem;" onclick="openEditStudent('${student._id}', '${student.name || ''}', '${student.enrollment || ''}', '${student.email || ''}', '${student.branch || ''}', '${student.semester || ''}', '${student.placementStatus || ''}', '${student.package || ''}')">Edit</button>
+                      <button class="btn btn-secondary btn-danger small-btn" style="margin: 0; padding: 6px 12px; font-size: 0.85rem;" onclick="deleteStudent('${student._id}', '${student.name || ''}')">Delete</button>
+                    </div>
+                  </td>
+                `;
+                studentList.appendChild(tr);
+              });
+            } else {
+              studentList.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--muted); padding: 24px;">No students registered in the database.</td></tr>`;
+            }
+
+            // Render Companies
+            const compList = document.getElementById('companies-list');
+            compList.innerHTML = '';
+            if (data.companies && data.companies.length > 0) {
+              data.companies.forEach(company => {
+                const tr = document.createElement('tr');
+                const regDate = new Date(company.createdAt).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric'
+                });
+
+                const statusBadge = company.approved 
+                  ? `<span class="cgpa-badge" style="background: #f0fdf4; color: #166534;">Approved</span>` 
+                  : `<span class="cgpa-badge" style="background: #fffbeb; color: #92400e;">Pending</span>`;
+
+                const approveBtn = !company.approved 
+                  ? `<button class="btn btn-secondary small-btn" style="margin: 0; padding: 6px 12px; font-size: 0.85rem; background: #f0fdf4; color: #166534; border-color: rgba(22, 101, 52, 0.2);" onclick="approveCompany('${company._id}', '${company.name}')">Approve</button>`
+                  : '';
+
+                tr.innerHTML = `
+                  <td style="font-weight: 700;">${company.name}</td>
+                  <td>${company.email}</td>
+                  <td><span class="cgpa-badge" style="background: var(--accent-soft); color: var(--accent);">${company.companyCategory}</span></td>
+                  <td>${statusBadge}</td>
+                  <td style="color: var(--muted); font-size: 0.85rem;">${regDate}</td>
+                  <td>
+                    <div style="display: flex; gap: 8px;">
+                      ${approveBtn}
+                      <button class="btn btn-secondary small-btn" style="margin: 0; padding: 6px 12px; font-size: 0.85rem;" onclick="openEditCompany('${company._id}', '${company.name || ''}', '${company.email || ''}', '${company.companyCategory || ''}')">Edit</button>
+                      <button class="btn btn-secondary btn-danger small-btn" style="margin: 0; padding: 6px 12px; font-size: 0.85rem;" onclick="deleteCompany('${company._id}', '${company.name || ''}')">Delete</button>
+                    </div>
+                  </td>
+                `;
+                compList.appendChild(tr);
+              });
+            } else {
+              compList.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--muted); padding: 24px;">No recruiters registered yet.</td></tr>`;
+            }
+          }
+        } catch (err) {
+          console.error(err);
+          document.getElementById('applications-list').innerHTML = `<tr><td colspan="7" style="text-align:center; color: #ef4444; font-weight:700; padding: 24px;">Error fetching data.</td></tr>`;
+        }
+      }
+
+      // Modals controllers
+      function openEditStudent(id, name, enrollment, email, branch, semester, placementStatus, packageOffered) {
+        document.getElementById('edit-student-id').value = id;
+        document.getElementById('edit-student-name').value = name;
+        document.getElementById('edit-student-enrollment').value = enrollment;
+        document.getElementById('edit-student-email').value = email;
+        document.getElementById('edit-student-branch').value = branch;
+        document.getElementById('edit-student-semester').value = semester;
+        document.getElementById('edit-student-status').value = placementStatus;
+        document.getElementById('edit-student-package').value = packageOffered;
+        document.getElementById('edit-student-password').value = '';
+        
+        document.getElementById('student-modal').style.display = 'flex';
+      }
+
+      function closeStudentModal() {
+        document.getElementById('student-modal').style.display = 'none';
+      }
+
+      function openEditCompany(id, name, email, category) {
+        document.getElementById('edit-company-id').value = id;
+        document.getElementById('edit-company-name').value = name;
+        document.getElementById('edit-company-email').value = email;
+        document.getElementById('edit-company-category').value = category;
+        
+        document.getElementById('company-modal').style.display = 'flex';
+      }
+
+      function closeCompanyModal() {
+        document.getElementById('company-modal').style.display = 'none';
+      }
+
+      // Submit handlers
+      document.getElementById('edit-student-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-student-id').value;
+        const payload = {
+          name: document.getElementById('edit-student-name').value,
+          enrollment: document.getElementById('edit-student-enrollment').value,
+          email: document.getElementById('edit-student-email').value,
+          branch: document.getElementById('edit-student-branch').value,
+          semester: document.getElementById('edit-student-semester').value,
+          placementStatus: document.getElementById('edit-student-status').value,
+          package: document.getElementById('edit-student-package').value,
+          password: document.getElementById('edit-student-password').value
+        };
+
+        try {
+          const response = await fetch(`/api/placements/admin/student/${id}`, {
+            method: 'PUT',
+            headers: { 
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${userToken}`
+            },
+            body: JSON.stringify(payload)
+          });
+          if (response.status === 401 || response.status === 403) {
+            handleUnauthorized();
+            return;
+          }
+          const data = await response.json();
+          if (data.success) {
+            closeStudentModal();
+            loadAdminData();
+          } else {
+            alert(data.message || 'Failed to update student details');
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Communication error.');
+        }
+      });
+
+      document.getElementById('edit-company-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-company-id').value;
+        const payload = {
+          name: document.getElementById('edit-company-name').value,
+          email: document.getElementById('edit-company-email').value,
+          companyCategory: document.getElementById('edit-company-category').value
+        };
+
+        try {
+          const response = await fetch(`/api/placements/admin/company/${id}`, {
+            method: 'PUT',
+            headers: { 
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${userToken}`
+            },
+            body: JSON.stringify(payload)
+          });
+          if (response.status === 401 || response.status === 403) {
+            handleUnauthorized();
+            return;
+          }
+          const data = await response.json();
+          if (data.success) {
+            closeCompanyModal();
+            loadAdminData();
+          } else {
+            alert(data.message || 'Failed to update company details');
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Communication error.');
+        }
+      });
+
+      // Delete handlers
+      async function deleteStudent(id, name) {
+        if (!confirm(`Are you sure you want to permanently delete the student account for "${name}"?\nThis will also remove all their placement registrations.`)) return;
+
+        try {
+          const response = await fetch(`/api/placements/admin/student/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${userToken}` }
+          });
+          if (response.status === 401 || response.status === 403) {
+            handleUnauthorized();
+            return;
+          }
+          const data = await response.json();
+          if (data.success) {
+            loadAdminData();
+          } else {
+            alert(data.message || 'Failed to delete student');
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Communication error.');
+        }
+      }
+
+      async function deleteCompany(id, name) {
+        if (!confirm(`Are you sure you want to permanently delete "${name}"?\nThis will also remove all student registration drives linked to this recruiter.`)) return;
+
+        try {
+          const response = await fetch(`/api/placements/admin/company/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${userToken}` }
+          });
+          if (response.status === 401 || response.status === 403) {
+            handleUnauthorized();
+            return;
+          }
+          const data = await response.json();
+          if (data.success) {
+            loadAdminData();
+          } else {
+            alert(data.message || 'Failed to delete recruiter');
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Communication error.');
+        }
+      }
+
+      async function approveCompany(id, name) {
+        if (!confirm(`Are you sure you want to approve the recruiter request for "${name}"?\nOnce approved, students will immediately see this company and will be able to register for their drives.`)) return;
+
+        try {
+          const response = await fetch(`/api/placements/admin/company/approve/${id}`, {
+            method: 'PUT',
+            headers: { 'Authorization': `Bearer ${userToken}` }
+          });
+          if (response.status === 401 || response.status === 403) {
+            handleUnauthorized();
+            return;
+          }
+          const data = await response.json();
+          if (data.success) {
+            loadAdminData();
+          } else {
+            alert(data.message || 'Failed to approve recruiter');
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Communication error.');
+        }
+      }
+
+      loadAdminData();
+
+      // Logout handler
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        localStorage.clear();
+        window.location.href = 'index.html';
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recruiter Dashboard</title>
+    <link rel="stylesheet" href="home.css" />
+    <link rel="stylesheet" href="company.css" />
+  </head>
+  <body>
+    <div class="home-page">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <div class="logo">G</div>
+          <div>
+            <h1 id="topbar-title">Recruiter Dashboard</h1>
+            <p>Campus hiring applicants & job listings</p>
+          </div>
+        </div>
+
+        <button id="logout-btn" class="btn btn-secondary">Logout</button>
+      </header>
+
+      <!-- Warning Alert if Recruiter is Pending Approval -->
+      <div id="approval-alert" class="alert-box alert-warning" style="display: none;">
+        Your recruiter profile registration is currently **Pending Approval** from the portal administrator. Students will be able to view and apply to your drives once the administrator approves your profile.
+      </div>
+
+      <!-- Recruiter KPIs -->
+      <section class="hero-widgets" style="margin-bottom: 24px;">
+        <article class="hero-card">
+          <span>Total Applicants</span>
+          <strong id="kpi-applicants">0</strong>
+        </article>
+        <article class="hero-card">
+          <span>Average Candidate CGPA</span>
+          <strong id="kpi-cgpa">0.00</strong>
+        </article>
+        <article class="hero-card">
+          <span>No-Backlog Candidates</span>
+          <strong id="kpi-eligible">0</strong>
+        </article>
+      </section>
+
+      <section class="company-layout">
+        <!-- Sidebar profile card -->
+        <aside class="sidebar-panel">
+          <div class="profile-card">
+            <div class="avatar" style="background: linear-gradient(135deg, var(--accent), #10b981);">C</div>
+            <div>
+              <p class="eyebrow" id="company-tag">Hiring Recruiter</p>
+              <h2 id="company-name">Recruiter User</h2>
+              <p id="company-email">recruiter@company.com</p>
+              <p id="company-status-label" style="margin-top: 10px; font-weight: 700; color: #b45309;">Pending Approval</p>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main content area -->
+        <main class="content-panel">
+          <div class="table-card">
+            <h3>Registered Student Candidates</h3>
+            <table class="recruiter-table">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Enrollment Number</th>
+                  <th>CGPA</th>
+                  <th>Active Backlogs</th>
+                  <th>Resume Profile</th>
+                  <th>Applied Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="candidates-list">
+                <tr>
+                  <td colspan="8" class="loading-hint">Loading candidate details...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </main>
+      </section>
+    </div>
+
+    <script>
+      // Authentication role protection
+      const userToken = localStorage.getItem('portalUserToken');
+      const userRole = localStorage.getItem('portalUserRole');
+      const userName = localStorage.getItem('portalUserName') || 'Recruiter User';
+      const userEmail = localStorage.getItem('portalUserEmail') || 'recruiter@company.com';
+
+      if (!userToken || userRole !== 'company') {
+        alert('Unauthorized access. Redirecting to login.');
+        localStorage.clear();
+        window.location.href = 'index.html';
+      }
+
+      function handleUnauthorized() {
+        localStorage.clear();
+        window.location.href = 'index.html';
+      }
+
+      // Pre-fill profile card info
+      document.getElementById('company-name').textContent = userName;
+      document.getElementById('company-email').textContent = userEmail;
+      document.getElementById('topbar-title').textContent = `${userName} Dashboard`;
+
+      // Load Recruiter Dashboard stats & candidate list
+      async function loadRecruiterData() {
+        try {
+          const response = await fetch(`/api/placements/company-dashboard?companyName=${encodeURIComponent(userName)}`, {
+            headers: { 'Authorization': `Bearer ${userToken}` }
+          });
+          if (response.status === 401 || response.status === 403) {
+            handleUnauthorized();
+            return;
+          }
+          if (!response.ok) throw new Error('Failed to load company stats');
+          const data = await response.json();
+
+          if (data.success) {
+            // Update KPI widgets
+            document.getElementById('kpi-applicants').textContent = data.stats.totalApplicants;
+            document.getElementById('kpi-cgpa').textContent = data.stats.avgCgpa;
+            document.getElementById('kpi-eligible').textContent = data.stats.eligibleApplicants;
+
+            // Render Candidates List
+            const list = document.getElementById('candidates-list');
+            list.innerHTML = '';
+            
+            if (data.registrations && data.registrations.length > 0) {
+              data.registrations.forEach(reg => {
+                const tr = document.createElement('tr');
+                const appliedDate = new Date(reg.createdAt).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric'
+                });
+                
+                const backlogClass = reg.backlogs > 0 ? 'backlog-badge has' : 'backlog-badge none';
+                const backlogText = reg.backlogs > 0 ? `${reg.backlogs} Backlogs` : 'No backlogs';
+
+                let stageBadge = '';
+                if (reg.stage === 'written_test') {
+                  stageBadge = `<span class="cgpa-badge" style="background: #e0e7ff; color: #4f46e5; font-weight: 600;">Written Test</span>`;
+                } else if (reg.stage === 'technical_interview') {
+                  stageBadge = `<span class="cgpa-badge" style="background: #fdf2f8; color: #db2777; font-weight: 600;">Tech Interview</span>`;
+                } else if (reg.stage === 'hr_round') {
+                  stageBadge = `<span class="cgpa-badge" style="background: #fff7ed; color: #ea580c; font-weight: 600;">HR Round</span>`;
+                } else if (reg.stage === 'offered') {
+                  stageBadge = `<span class="cgpa-badge" style="background: #f0fdf4; color: #166534; font-weight: 600;">Offered 🎉</span>`;
+                } else if (reg.stage === 'rejected') {
+                  stageBadge = `<span class="cgpa-badge" style="background: #fef2f2; color: #991b1b; font-weight: 600;">Rejected ❌</span>`;
+                } else {
+                  stageBadge = `<span class="cgpa-badge" style="background: #f8fafc; color: #475569; font-weight: 600;">Applied</span>`;
+                }
+
+                tr.innerHTML = `
+                  <td style="font-weight: 700;">${reg.studentName}</td>
+                  <td>${reg.enrollment.toUpperCase()}</td>
+                  <td><span class="cgpa-badge">${reg.cgpa.toFixed(2)}</span></td>
+                  <td><span class="${backlogClass}">${backlogText}</span></td>
+                  <td><a href="${reg.resumeLink}" target="_blank" class="resume-link">View Resume ↗</a></td>
+                  <td style="color: var(--muted); font-size: 0.85rem;">${appliedDate}</td>
+                  <td>${stageBadge}</td>
+                  <td>
+                    <select class="modal-input" style="width: auto; padding: 6px 12px; font-size: 0.85rem; border-radius: 8px;" onchange="updateCandidateStage('${reg._id}', this.value)">
+                      <option value="applied" ${reg.stage === 'applied' ? 'selected' : ''}>Applied</option>
+                      <option value="written_test" ${reg.stage === 'written_test' ? 'selected' : ''}>Written Test</option>
+                      <option value="technical_interview" ${reg.stage === 'technical_interview' ? 'selected' : ''}>Technical Interview</option>
+                      <option value="hr_round" ${reg.stage === 'hr_round' ? 'selected' : ''}>HR Round</option>
+                      <option value="offered" ${reg.stage === 'offered' ? 'selected' : ''}>Offered</option>
+                      <option value="rejected" ${reg.stage === 'rejected' ? 'selected' : ''}>Rejected</option>
+                    </select>
+                  </td>
+                `;
+                list.appendChild(tr);
+              });
+            } else {
+              list.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--muted); padding: 24px;">No student candidates have registered for your hiring drive yet.</td></tr>`;
+            }
+          }
+        } catch (err) {
+          console.error(err);
+          document.getElementById('candidates-list').innerHTML = `<tr><td colspan="6" style="text-align:center; color: #ef4444; font-weight:700; padding: 24px;">Error fetching recruiter statistics.</td></tr>`;
+        }
+      }
+
+      async function updateCandidateStage(id, newStage) {
+        try {
+          const response = await fetch(`/api/placements/candidate/stage/${id}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${userToken}`
+            },
+            body: JSON.stringify({ stage: newStage })
+          });
+          if (response.status === 401 || response.status === 403) {
+            handleUnauthorized();
+            return;
+          }
+          const data = await response.json();
+          if (data.success) {
+            loadRecruiterData();
+          } else {
+            alert(data.message || 'Failed to update candidate stage');
+          }
+        } catch (err) {
+          console.error('Update stage error:', err);
+          alert('Communication error.');
+        }
+      }
+
+      // Check recruiter approval status from backend
+      async function checkApprovalStatus() {
+        try {
+          const response = await fetch('/api/placements/dashboard', {
+            headers: { 'Authorization': `Bearer ${userToken}` }
+          });
+          if (response.status === 401 || response.status === 403) {
+            handleUnauthorized();
+            return;
+          }
+          if (!response.ok) return;
+          const data = await response.json();
+          
+          // Check if this company is returned in list of active recruiters (i.e. approved)
+          let isApproved = false;
+          if (data.companyCategories) {
+            data.companyCategories.forEach(cat => {
+              if (cat.companies) {
+                cat.companies.forEach(company => {
+                  if (company.email.toLowerCase() === userEmail.toLowerCase()) {
+                    isApproved = true;
+                  }
+                });
+              }
+            });
+          }
+
+          const alertBox = document.getElementById('approval-alert');
+          const label = document.getElementById('company-status-label');
+
+          if (isApproved) {
+            alertBox.style.display = 'none';
+            label.textContent = 'Approved recruiter';
+            label.style.color = '#166534';
+          } else {
+            alertBox.style.display = 'block';
+            label.textContent = 'Pending approval';
+            label.style.color = '#b45309';
+          }
+
+        } catch (err) {
+          console.error('Approval check error:', err);
+        }
+      }
+
+      // Initialize
+      checkApprovalStatus();
+      loadRecruiterData();
+
+      // Logout handler
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        localStorage.clear();
+        window.location.href = 'index.html';
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ganpat University Placement Portal</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <section class="hero-section">
+        <div class="hero-copy">
+          <span class="eyebrow">Ganpat University</span>
+          <h1>Placement portal for students, admins, and companies</h1>
+          <p class="lead">Secure access to campus placement resources, application status, and role-based dashboards from one unified portal.</p>
+
+          <div class="feature-grid">
+            <article>
+              <strong>Role-based access</strong>
+              <p>Separate login flows for students, admins, and companies.</p>
+            </article>
+            <article>
+              <strong>Student registration</strong>
+              <p>Enroll first with your student number, then sign in.</p>
+            </article>
+            <article>
+              <strong>Fast onboarding</strong>
+              <p>Demo accounts are available for quick testing.</p>
+            </article>
+          </div>
+        </div>
+
+        <aside class="auth-card">
+          <div class="auth-header">
+            <p class="eyebrow">Welcome back</p>
+            <h2 id="auth-title">Sign in to continue</h2>
+            <p id="auth-subtitle" class="auth-subtitle">Choose your role and enter your credentials to access the placement dashboard.</p>
+          </div>
+
+          <form id="login-form" class="login-form">
+            <div class="role-grid">
+              <button type="button" class="role-btn active" data-role="student">Student</button>
+              <button type="button" class="role-btn" data-role="admin">Admin</button>
+              <button type="button" class="role-btn" data-role="company">Company</button>
+            </div>
+
+            <input type="hidden" id="role" name="role" value="student" />
+
+            <label id="name-field" class="field-hidden">
+              Full Name
+              <input id="name" name="name" type="text" placeholder="Enter your full name" />
+            </label>
+
+            <label id="enrollment-field">
+              Enrollment Number
+              <input id="enrollment" name="enrollment" type="text" placeholder="Enter enrollment number" required />
+            </label>
+
+            <label>
+              Email
+              <input id="email" name="email" type="email" placeholder="you@ganpat.edu" required />
+            </label>
+
+            <label>
+              Password
+              <input id="password" name="password" type="password" placeholder="Enter your password" required />
+            </label>
+
+            <button class="btn btn-primary" id="auth-submit" type="submit">Sign In</button>
+            <p id="login-message" class="login-message" aria-live="polite"></p>
+
+            <p class="auth-switch">
+              <span id="auth-mode-label">Not registered yet?</span>
+              <button type="button" id="auth-mode-toggle" class="btn link-btn">Create an account</button>
+            </p>
+          </form>
+
+          <div class="demo-box">
+            <strong>Demo accounts</strong>
+            <ul>
+              <li>Student: student@ganpat.edu / student123</li>
+              <li>Admin: admin@ganpat.edu / admin123</li>
+              <li>Company: company@ganpat.edu / company123</li>
+            </ul>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

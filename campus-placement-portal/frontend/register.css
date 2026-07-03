@@ -1,0 +1,59 @@
+.company-info-box {
+  margin-bottom: 24px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.company-info-eyebrow {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.company-info-title {
+  margin: 0;
+  font-size: 1.5rem;
+  color: var(--text);
+}
+
+.disabled-input {
+  background: var(--surface-muted) !important;
+  color: var(--muted) !important;
+  cursor: not-allowed !important;
+}
+
+.confirm-checkbox-container {
+  margin-bottom: 24px;
+}
+
+.confirm-label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.confirm-checkbox {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.submit-btn {
+  width: auto;
+}
+
+.reg-message {
+  margin-top: 16px;
+  font-weight: 600;
+}

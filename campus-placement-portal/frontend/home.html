@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Placement Portal Home</title>
+    <link rel="stylesheet" href="home.css" />
+  </head>
+  <body>
+    <div class="home-page">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <div class="logo">G</div>
+          <div>
+            <h1>Ganpat University</h1>
+            <p>Placement Portal</p>
+          </div>
+        </div>
+
+        <button id="view-profile-btn" class="btn btn-primary">View Profile</button>
+        <button id="logout-btn" class="btn btn-secondary">Logout</button>
+      </header>
+
+      <section class="hero-section">
+        <div class="hero-copy">
+          <p class="hero-tag">Student Home</p>
+          <h1>Welcome to your placement dashboard</h1>
+          <p>See your profile summary, placement status, and the latest company listings for your branch.</p>
+        </div>
+
+        <div class="hero-widgets">
+          <article class="hero-card">
+            <span>Enrollment</span>
+            <strong id="profile-enrollment">--</strong>
+          </article>
+          <article class="hero-card">
+            <span>Branch</span>
+            <strong id="profile-branch">--</strong>
+          </article>
+          <article class="hero-card">
+            <span>Placement status</span>
+            <strong id="profile-placement">--</strong>
+          </article>
+          <article class="hero-card">
+            <span>Package</span>
+            <strong id="profile-package">--</strong>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-grid">
+        <aside class="sidebar-panel">
+          <div class="profile-card">
+            <div class="avatar" id="profile-avatar">S</div>
+            <div>
+              <p class="eyebrow" id="profile-role-label">Student</p>
+              <h2 id="profile-name">Student Name</h2>
+              <p id="profile-email">student@ganpat.edu</p>
+              <p id="profile-role">Welcome to your dashboard</p>
+            </div>
+          </div>
+
+          <div class="quick-stats">
+            <article>
+              <span>Applied</span>
+              <strong>5</strong>
+            </article>
+            <article>
+              <span>Interviews</span>
+              <strong>3</strong>
+            </article>
+            <article>
+              <span>Shortlisted</span>
+              <strong>2</strong>
+            </article>
+          </div>
+        </aside>
+
+        <main class="content-panel">
+          <section class="companies-section">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Registered companies</p>
+                <h2>Available opportunities</h2>
+              </div>
+            </div>
+
+            <div class="category-filters" id="category-filters" style="display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap;"></div>
+
+            <div class="company-grid" id="company-grid">
+              <p class="hint">Loading opportunities...</p>
+            </div>
+          </section>
+
+          <section class="applications-section" style="margin-top: 48px;">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Hiring drive registrations</p>
+                <h2>Your Applications</h2>
+              </div>
+            </div>
+
+            <div class="table-card" style="padding: 24px; border-radius: 24px; background: var(--surface); border: 1px solid var(--border); overflow-x: auto; margin-top: 16px;">
+              <table class="admin-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                  <tr style="border-bottom: 1px solid var(--border);">
+                    <th style="padding: 12px; font-weight: 700; color: var(--muted); font-size: 0.8rem; text-transform: uppercase;">Company Name</th>
+                    <th style="padding: 12px; font-weight: 700; color: var(--muted); font-size: 0.8rem; text-transform: uppercase;">CGPA</th>
+                    <th style="padding: 12px; font-weight: 700; color: var(--muted); font-size: 0.8rem; text-transform: uppercase;">Resume File</th>
+                    <th style="padding: 12px; font-weight: 700; color: var(--muted); font-size: 0.8rem; text-transform: uppercase;">Passed Rounds</th>
+                    <th style="padding: 12px; font-weight: 700; color: var(--muted); font-size: 0.8rem; text-transform: uppercase;">Current Active Round</th>
+                    <th style="padding: 12px; font-weight: 700; color: var(--muted); font-size: 0.8rem; text-transform: uppercase;">Next Round</th>
+                  </tr>
+                </thead>
+                <tbody id="student-applications-list">
+                  <tr>
+                    <td colspan="6" style="text-align: center; padding: 24px; color: var(--muted);">Loading applications...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </section>
+    </div>
+
+    <script>
+      const userToken = localStorage.getItem('portalUserToken');
+      const userName = localStorage.getItem('portalUserName') || 'Student';
+      const userRole = localStorage.getItem('portalUserRole') || 'student';
+
+      if (!userToken) {
+        window.location.href = 'index.html';
+      } else if (userRole === 'admin') {
+        window.location.href = 'admin.html';
+      } else if (userRole === 'company') {
+        window.location.href = 'company.html';
+      }
+
+      const userEmail = localStorage.getItem('portalUserEmail') || 'Not available';
+      const profilePhoto = localStorage.getItem('portalUserPhoto');
+      const enrollment = localStorage.getItem('portalUserEnrollment') || 'Not set';
+      const branch = localStorage.getItem('portalUserBranch') || 'Not available';
+      const placement = localStorage.getItem('portalUserPlacement') || 'Not placed yet';
+      const packageValue = localStorage.getItem('portalUserPackage') || 'Not available';
+
+      const avatarElement = document.getElementById('profile-avatar');
+      if (profilePhoto) {
+        const img = document.createElement('img');
+        img.src = profilePhoto;
+        img.alt = `${userName}'s profile photo`;
+        avatarElement.textContent = '';
+        avatarElement.appendChild(img);
+      } else {
+        avatarElement.textContent = userName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+      }
+
+      document.getElementById('profile-name').textContent = userName;
+      document.getElementById('profile-email').textContent = userEmail;
+      document.getElementById('profile-role-label').textContent = userRole.charAt(0).toUpperCase() + userRole.slice(1);
+      document.getElementById('profile-role').textContent = `Role: ${userRole.charAt(0).toUpperCase() + userRole.slice(1)}`;
+      document.getElementById('profile-enrollment').textContent = enrollment;
+      document.getElementById('profile-branch').textContent = branch;
+      document.getElementById('profile-placement').textContent = placement;
+      document.getElementById('profile-package').textContent = packageValue;
+
+      // Dynamic Registered Companies Loading with Filtering
+      let allCategoriesData = [];
+
+      async function loadDashboardData() {
+        const grid = document.getElementById('company-grid');
+        if (!grid) return;
+
+        try {
+          const response = await fetch(`/api/placements/dashboard?email=${encodeURIComponent(userEmail)}`, {
+            headers: { 'Authorization': `Bearer ${userToken}` }
+          });
+          if (response.status === 401 || response.status === 403) {
+            handleUnauthorized();
+            return;
+          }
+          if (!response.ok) throw new Error('Dashboard loading failed');
+          const data = await response.json();
+
+          // Update applied count stat box dynamically
+          const appliedCountEl = document.querySelector('.quick-stats article:nth-child(1) strong');
+          if (appliedCountEl && data.appliedCount !== undefined) {
+            appliedCountEl.textContent = data.appliedCount;
+          }
+
+          allCategoriesData = data.companyCategories || [];
+          
+          renderFilters();
+          renderCompanies('All');
+          renderStudentApplications(data.applications || []);
+
+        } catch (err) {
+          console.error('Error loading dashboard:', err);
+          grid.innerHTML = '<p class="hint" style="color: #ef4444;">Failed to load registered companies.</p>';
+        }
+      }
+
+      function renderStudentApplications(applications) {
+        const list = document.getElementById('student-applications-list');
+        if (!list) return;
+
+        list.innerHTML = '';
+        if (applications && applications.length > 0) {
+          applications.forEach(reg => {
+            const tr = document.createElement('tr');
+            tr.style.borderBottom = '1px solid var(--border)';
+            
+            const stagesOrder = ['applied', 'written_test', 'technical_interview', 'hr_round', 'offered', 'rejected'];
+            const stageLabels = {
+              applied: 'Applied',
+              written_test: 'Written Test',
+              technical_interview: 'Technical Interview',
+              hr_round: 'HR Round',
+              offered: 'Offered 🎉',
+              rejected: 'Rejected ❌'
+            };
+
+            let passedRounds = [];
+            let currentRound = '';
+            let nextRound = '';
+
+            const currentIndex = stagesOrder.indexOf(reg.stage || 'applied');
+
+            if (reg.stage === 'rejected') {
+              currentRound = '<span class="cgpa-badge" style="background: #fef2f2; color: #991b1b; font-weight: 600;">Rejected ❌</span>';
+              nextRound = '<span style="color: var(--muted); font-style: italic;">None (Selection Ended)</span>';
+              passedRounds = ['None'];
+            } else if (reg.stage === 'offered') {
+              currentRound = '<span class="cgpa-badge" style="background: #f0fdf4; color: #166534; font-weight: 600;">Offered 🎉</span>';
+              nextRound = '<span style="color: var(--muted); font-style: italic;">None (Hired)</span>';
+              passedRounds = ['Applied', 'Written Test', 'Tech Interview', 'HR Round'];
+            } else {
+              let currentStyle = 'background: #f8fafc; color: #475569;';
+              if (reg.stage === 'written_test') currentStyle = 'background: #e0e7ff; color: #4f46e5;';
+              else if (reg.stage === 'technical_interview') currentStyle = 'background: #fdf2f8; color: #db2777;';
+              else if (reg.stage === 'hr_round') currentStyle = 'background: #fff7ed; color: #ea580c;';
+
+              currentRound = `<span class="cgpa-badge" style="${currentStyle} font-weight: 600;">${stageLabels[reg.stage || 'applied']}</span>`;
+              
+              const nextStageKey = stagesOrder[currentIndex + 1];
+              nextRound = `<span style="font-weight: 600; color: var(--text);">${stageLabels[nextStageKey]}</span>`;
+
+              const passedKeys = stagesOrder.slice(0, currentIndex);
+              passedRounds = passedKeys.map(k => stageLabels[k]);
+            }
+
+            const passedRoundsText = passedRounds.length > 0 
+              ? passedRounds.map(r => `<span style="display: inline-block; padding: 2px 6px; background: #f1f5f9; color: #475569; border-radius: 4px; font-size: 0.8rem; font-weight: 600; margin-right: 4px;">${r}</span>`).join('')
+              : '<span style="color: var(--muted); font-style: italic; font-size: 0.85rem;">None</span>';
+
+            tr.innerHTML = `
+              <td style="padding: 14px 12px; font-weight: 700; color: var(--text);">${reg.companyName}</td>
+              <td style="padding: 14px 12px;"><span class="cgpa-badge">${reg.cgpa.toFixed(2)}</span></td>
+              <td style="padding: 14px 12px;"><a href="${reg.resumeLink}" target="_blank" class="resume-link" style="color: var(--accent); text-decoration: none; font-weight: 700;">View File ↗</a></td>
+              <td style="padding: 14px 12px;">${passedRoundsText}</td>
+              <td style="padding: 14px 12px;">${currentRound}</td>
+              <td style="padding: 14px 12px;">${nextRound}</td>
+            `;
+            list.appendChild(tr);
+          });
+        } else {
+          list.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 24px; color: var(--muted);">You haven't registered for any placement drives yet.</td></tr>`;
+        }
+      }
+
+      function renderFilters() {
+        const filtersContainer = document.getElementById('category-filters');
+        if (!filtersContainer) return;
+
+        filtersContainer.innerHTML = '';
+
+        // "All" filter button
+        const allBtn = document.createElement('button');
+        allBtn.className = 'btn btn-secondary filter-btn active';
+        allBtn.textContent = 'All';
+        allBtn.dataset.category = 'All';
+        filtersContainer.appendChild(allBtn);
+
+        // Individual category buttons
+        allCategoriesData.forEach(cat => {
+          if (cat.companies && cat.companies.length > 0) {
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-secondary filter-btn';
+            btn.textContent = cat.category;
+            btn.dataset.category = cat.category;
+            filtersContainer.appendChild(btn);
+          }
+        });
+
+        // Add click listener
+        filtersContainer.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            filtersContainer.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+            renderCompanies(e.target.dataset.category);
+          });
+        });
+      }
+
+      function renderCompanies(selectedCategory) {
+        const grid = document.getElementById('company-grid');
+        if (!grid) return;
+
+        grid.innerHTML = '';
+        let hasCompanies = false;
+
+        allCategoriesData.forEach(cat => {
+          if (selectedCategory === 'All' || cat.category === selectedCategory) {
+            if (cat.companies && cat.companies.length > 0) {
+              hasCompanies = true;
+              cat.companies.forEach(company => {
+                const article = document.createElement('article');
+                article.innerHTML = `
+                  <div class="company-details">
+                    <span class="category-tag">${cat.category}</span>
+                    <h3>${company.name}</h3>
+                    <p class="company-email">${company.email}</p>
+                  </div>
+                  <button class="btn btn-primary register-company-btn" data-company-name="${company.name}">
+                    Register
+                  </button>
+                `;
+                grid.appendChild(article);
+              });
+            }
+          }
+        });
+
+        if (!hasCompanies) {
+          grid.innerHTML = '<p class="hint">No opportunities available under this category.</p>';
+        } else {
+          // Attach event listeners to all dynamic register buttons
+          document.querySelectorAll('.register-company-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              const companyName = e.target.dataset.companyName;
+              window.location.href = `register.html?company=${encodeURIComponent(companyName)}`;
+            });
+          });
+        }
+      }
+
+      loadDashboardData();
+
+      document.getElementById('view-profile-btn').addEventListener('click', () => {
+        window.location.href = 'profile.html';
+      });
+
+      function handleUnauthorized() {
+        localStorage.clear();
+        window.location.href = 'index.html';
+      }
+
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        handleUnauthorized();
+      });
+    </script>
+  </body>
+</html>

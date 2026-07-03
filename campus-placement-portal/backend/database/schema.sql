@@ -1,0 +1,19 @@
+CREATE DATABASE IF NOT EXISTS campus_placement;
+
+USE campus_placement;
+
+CREATE TABLE IF NOT EXISTS students (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  branch VARCHAR(100) NOT NULL,
+  placement_status VARCHAR(100) NOT NULL,
+  package_offer VARCHAR(50) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS recruiters (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  company_name VARCHAR(100) NOT NULL,
+  role_offered VARCHAR(100) NOT NULL,
+  drive_date DATE NOT NULL
+);
